@@ -1,0 +1,10 @@
+[project]
+name = "csvslice-cli"
+version = "0.1.0"
+description = "Filter and project CSV rows with equality predicates."
+authors = [{ name = "Nora M." }]
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+csvslice = "csvslice:main"
