@@ -1,5 +1,8 @@
 import io
+import tempfile
 import unittest
+from contextlib import redirect_stderr, redirect_stdout
+from pathlib import Path
 
 import csvslice
 
@@ -76,6 +79,39 @@ class StreamTests(unittest.TestCase):
     def test_missing_header(self):
         with self.assertRaises(csvslice.CsvSliceError):
             csvslice.slice_stream(io.StringIO(''), io.StringIO())
+
+
+class CliTests(unittest.TestCase):
+    def test_main_writes_output_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / 'hosts.csv'
+            source.write_text(SAMPLE, encoding='utf-8')
+            output = Path(tmp) / 'active.csv'
+            code = csvslice.main([
+                str(source),
+                '--where', 'status=active',
+                '--columns', 'id,name',
+                '--output', str(output),
+            ])
+            self.assertEqual(code, 0)
+            self.assertEqual(output.read_text(encoding='utf-8'), 'id,name\n1,web-01\n2,bastion\n')
+
+    def test_main_reports_bad_predicate(self):
+        stderr = io.StringIO()
+        with redirect_stderr(stderr):
+            code = csvslice.main(['missing.csv', '--where', 'status'])
+        self.assertEqual(code, 2)
+        self.assertIn('predicate must contain', stderr.getvalue())
+
+    def test_main_stdout(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / 'hosts.csv'
+            source.write_text(SAMPLE, encoding='utf-8')
+            stdout = io.StringIO()
+            with redirect_stdout(stdout):
+                code = csvslice.main([str(source), '--where', 'status=retired', '--columns', 'id'])
+            self.assertEqual(code, 0)
+            self.assertEqual(stdout.getvalue(), 'id\n3\n')
 
 
 if __name__ == '__main__':
