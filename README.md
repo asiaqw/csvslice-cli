@@ -6,6 +6,7 @@ A small stdlib-only utility for inspecting CSV exports of SSH host inventories. 
 
 - `--where COLUMN=VALUE` may be repeated; all predicates must match.
 - Predicates compare the raw CSV cell text, so `port=22` matches `22` and not `022`.
+- An empty value (`status=`) matches only an empty cell.
 - `--columns id,name,status` controls output order; duplicate names are preserved.
 - Without `--columns`, the original header order is retained.
 - Header names are case-sensitive and must exist before filtering begins.
